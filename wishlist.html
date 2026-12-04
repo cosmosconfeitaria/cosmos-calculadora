@@ -361,7 +361,7 @@ footer.footer-cosmos .line-est{font-family:'Gochi Hand',cursive;font-size:9px;fo
 <label class="category-check"><input type="checkbox" value="UTENSÍLIOS"><span>UTENSÍLIOS</span></label>
 <label class="category-check"><input type="checkbox" value="TECNOLOGIA"><span>TECNOLOGIA</span></label>
 <label class="category-check"><input type="checkbox" value="EMBALAGENS"><span>EMBALAGENS</span></label>
-<label class="category-check"><input type="checkbox" value="OUTROS"><span>OUTROS</span></label>
+
 </div>
 <div id="subcategoryFilters" class="subcategory-filters hidden"></div>
 </section>
@@ -376,7 +376,7 @@ footer.footer-cosmos .line-est{font-family:'Gochi Hand',cursive;font-size:9px;fo
 <p class="discovery-note">BUSCA EM OFERTAS E ANÚNCIOS COMPATÍVEIS. O SISTEMA CONFERE A VOLTAGEM QUANDO A LOJA DISPONIBILIZA ESSA INFORMAÇÃO. ITENS 110V/127V NÃO PODEM SER ADICIONADOS.</p>
 </div>
 <div class="field full"><label>NOME DO PRODUTO / MODELO *</label><input name="title" required placeholder="ex.: batedeira planetária ..."></div>
-<div class="field"><label>CATEGORIA PRINCIPAL</label><select name="category"><option>EQUIPAMENTOS</option><option>REFORMA</option><option>ACESSÓRIOS</option><option>UTENSÍLIOS</option><option>TECNOLOGIA</option><option>EMBALAGENS</option><option>OUTROS</option></select></div>
+<div class="field"><label>CATEGORIA PRINCIPAL</label><select name="category"><option>EQUIPAMENTOS</option><option>REFORMA</option><option>ACESSÓRIOS</option><option>UTENSÍLIOS</option><option>TECNOLOGIA</option><option>EMBALAGENS</option></select></div>
 <div class="field"><label>SUBCATEGORIA</label><select name="subcategory" id="itemSubcategory"><option value="">SELECIONE A CATEGORIA PRINCIPAL</option></select></div>
 <div class="field"><label>IMPORTÂNCIA</label><select name="importance"><option value="BAIXA">BAIXA</option><option value="MEDIA" selected>MÉDIA</option><option value="ALTA">ALTA</option><option value="URGENTE">URGENTE</option></select></div>
 <div class="field"><label>PREÇO ATUAL / REFERÊNCIA (R$)</label><input name="currentPrice" type="number" min="0" step=".01" placeholder="0,00"></div>
@@ -469,7 +469,7 @@ const SUBCATEGORIES={
  'UTENSÍLIOS':['FORMAS E ASSADEIRAS','ESPÁTULAS E RASPADORES','MEDIDORES E BALANÇAS','PENEIRAS E CORTADORES','PANELAS E TIGELAS','OUTROS'],
  'TECNOLOGIA':['COMPUTADORES','CELULARES E TABLETS','FOTOGRAFIA E VÍDEO','ILUMINAÇÃO PARA CONTEÚDO','SOFTWARE E ASSINATURAS','OUTROS'],
  'EMBALAGENS':['CAIXAS','SACOLAS E SACOS','POTES E MARMITINHAS','ETIQUETAS E ADESIVOS','PAPEL E PROTEÇÃO','OUTROS'],
- 'OUTROS':['CURSOS','LIVROS','SERVIÇOS','MOBILIÁRIO','OUTROS']
+
 };
 function inferSubcategory(category,text){
  const value=String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleUpperCase("pt-BR");
