@@ -69,6 +69,9 @@ button:focus-visible{outline:3px solid #2263d233;outline-offset:2px}
 .info.show{display:block}
 .status{font-size:10px;font-weight:800;letter-spacing:.07em;color:var(--blue);margin-top:12px;min-height:14px;line-height:1.4}
 .fichas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fichas .full{grid-column:1/-1}
+.filter-check{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;cursor:pointer}
+.filter-check input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--blue)}
 
 /* CRONÔMETRO ESTRELA COSMOS (Design sem nome.png) */
 .cosmos-device-timer {
@@ -340,7 +343,8 @@ footer.footer-cosmos .line-est{font-family:'Gochi Hand',cursive;font-size:9px;fo
     <div class="section-title">FICHAS DE PRODUÇÃO</div>
     <div class="fichas">
       <div><label for="filterCat">FILTRAR POR CATEGORIA</label><select id="filterCat" aria-label="FILTRAR POR CATEGORIA"></select></div>
-      <div><label for="fichaSel">SELECIONAR FICHA</label><select id="fichaSel" aria-label="SELECIONAR FICHA"></select></div>
+      <div><label class="filter-check" for="filterActive"><input id="filterActive" type="checkbox" checked> EXIBIR SOMENTE RECEITAS ATIVAS</label></div>
+      <div class="full"><label for="fichaSel">SELECIONAR FICHA</label><select id="fichaSel" aria-label="SELECIONAR FICHA"></select></div>
     </div>
     <div class="actions">
       <button class="primary" id="save">SALVAR</button>
@@ -356,6 +360,7 @@ footer.footer-cosmos .line-est{font-family:'Gochi Hand',cursive;font-size:9px;fo
     <div class="section-title">01 / DADOS DE PRODUÇÃO<span class="badge" id="exBadge">DADOS DE EXEMPLO</span></div>
     <div class="grid">
       <div class="full"><label for="cookie">NOME DO COOKIE</label><input id="cookie" type="text" autocomplete="off" placeholder="EX.: BOSCO"></div>
+      <div class="full"><label class="filter-check" for="recipeActive"><input id="recipeActive" type="checkbox" checked> RECEITA ATIVA</label></div>
       <div>
         <label for="categoria">CATEGORIA</label>
         <div style="display:flex; gap:6px;">
@@ -413,7 +418,7 @@ footer.footer-cosmos .line-est{font-family:'Gochi Hand',cursive;font-size:9px;fo
 
 <!-- CRONÔMETRO COSMOS: TIMER.png (MAIN) -->
 <div class="cosmos-device-timer" id="floatingTimer" aria-label="Cronômetro Cosmos">
- <img src="https://raw.githubusercontent.com/cosmosconfeitaria/cosmos-calculadora/main/TIMER.png" alt="Cronômetro prateado em formato de estrela com três botões">
+ <img src="TIMER.png" alt="Cronômetro prateado em formato de estrela com três botões">
  <div class="cosmos-lcd-screen"><span class="cosmos-lcd-digits" id="timerDisplay">00:00:00</span></div>
  <button class="cosmos-timer-hit cosmos-timer-reset" id="btnTimerReset" type="button" aria-label="Zerar o cronômetro" title="Zerar"></button>
  <button class="cosmos-timer-hit cosmos-timer-pause" id="btnTimerPause" type="button" aria-label="Pausar o cronômetro" title="Pausar"></button>
@@ -469,6 +474,7 @@ function getStorageKeys() {
 function exemplo(){
   return {
     example:true,
+    active:true,
     id:null,
     localId:'local_exemplo_bosco',
     cookie:'BOSCO',
@@ -518,6 +524,7 @@ function emBranco(){
 
   return {
     example: false,
+    active: true,
     id: null,
     localId: 'local_' + Date.now() + '_' + Math.random().toString(36).substr(2,5),
     cookie: '',
@@ -847,6 +854,20 @@ function bindTop(){
   $('filterCat').addEventListener('change',function(){
     refreshSelect();
   });
+  var filterActive = $('filterActive');
+  filterActive.checked = lsGet('cosmos.calculadora.filtroAtivas.v1') !== 'false';
+  filterActive.addEventListener('change', function(){
+    lsSet('cosmos.calculadora.filtroAtivas.v1', String(filterActive.checked));
+    refreshSelect();
+  });
+  $('recipeActive').addEventListener('change', function(e){
+    var wasExample = state.example;
+    state.active = e.target.checked;
+    touched();
+    refreshSelect();
+    if (!wasExample && String(state.cookie || '').trim()) saveFicha();
+    else say('SALVE A FICHA PARA GUARDAR A ALTERAÇÃO.');
+  });
   $('fichaSel').addEventListener('change',function(){
     var selKey = $('fichaSel').value;
     if(selKey){
@@ -857,6 +878,7 @@ function bindTop(){
 
 function fillAll(){
   $('cookie').value = state.cookie || '';
+  $('recipeActive').checked = state.active !== false;
   atualizarSelectCategorias(state.categoria || 'COOKIE');
   $('units').value = state.units || '';
   $('wMassa').value = state.wMassa || '';
@@ -876,6 +898,7 @@ function normalize(d){
   if(!d||typeof d!=='object') return null;
   var out=emBranco();
   out.example=!!d.example;
+  out.active=d.active!==false;
   out.id=d.id!==undefined?d.id:null;
   out.localId=d.localId || ('local_' + Date.now() + '_' + Math.random().toString(36).substr(2,5));
   out.cookie=(d.cookie==null)?'':String(d.cookie);
@@ -938,6 +961,7 @@ function refreshSelect(selectedKey){
   var filteredKeys = keys.filter(function(k){
     var rec = f[k];
     if(!rec) return false;
+    if($('filterActive').checked && rec.active === false) return false;
     if(currentFilter && currentFilter !== 'TODAS'){
       var cat = (rec.categoria || 'COOKIE').toUpperCase();
       if(cat !== currentFilter) return false;
@@ -961,7 +985,7 @@ function refreshSelect(selectedKey){
     o.value=k;
     var labelName = (f[k].cookie || 'SEM NOME').toUpperCase();
     var catName = (f[k].categoria || 'COOKIE').toUpperCase();
-    o.textContent = labelName + ' (' + catName + ')';
+    o.textContent = labelName + ' (' + catName + ')' + (f[k].active === false ? ' (INATIVA)' : '');
     sel.appendChild(o);
   });
 
@@ -1067,6 +1091,7 @@ async function saveFichaToCloud(copia) {
     const payload = {
       user_id: currentUser.id,
       nome_sabor: copia.cookie,
+      ativa: copia.active !== false,
       categoria: copia.categoria || 'COOKIE',
       unidades: parseNum(copia.units),
       gramas_massa_por_unidade: parseNum(copia.wMassa),
@@ -1128,6 +1153,7 @@ async function loadCloudFichas() {
           id: recId,
           localId: 'local_cloud_' + recId,
           cookie: row.nome_sabor || '',
+          active: row.ativa !== false,
           categoria: row.categoria || 'COOKIE',
           units: row.unidades != null ? String(row.unidades) : '',
           wMassa: row.gramas_massa_por_unidade != null ? String(row.gramas_massa_por_unidade) : '',
