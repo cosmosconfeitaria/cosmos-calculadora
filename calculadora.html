@@ -70,8 +70,9 @@ button:focus-visible{outline:3px solid #2263d233;outline-offset:2px}
 .status{font-size:10px;font-weight:800;letter-spacing:.07em;color:var(--blue);margin-top:12px;min-height:14px;line-height:1.4}
 .fichas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fichas .full{grid-column:1/-1}
-.filter-check{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;cursor:pointer}
-.filter-check input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--blue)}
+.filter-check{display:flex;align-items:center;gap:6px;min-height:44px;margin:0;cursor:pointer}
+.filter-check input{appearance:auto;box-sizing:border-box;width:12px;height:12px;min-width:0;padding:0;margin:0;flex:0 0 12px;border:revert;border-radius:revert;background:revert;accent-color:var(--blue);cursor:pointer}
+.filter-check input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 /* CRONÔMETRO ESTRELA COSMOS (Design sem nome.png) */
 .cosmos-device-timer {
